@@ -72,6 +72,7 @@ function isAllowedOutlineUse(line, matchIndex) {
   const before = line.slice(0, matchIndex);
   const after = line.slice(matchIndex + "outline".length);
   const matchedValue = line.slice(matchIndex, matchIndex + "outline".length);
+  const isLowercaseOutline = matchedValue === "outline";
   if (isHeroiconsOutlineUse(before, after)) {
     return true;
   }
@@ -98,14 +99,22 @@ function isAllowedOutlineUse(line, matchIndex) {
     /\b(?:type|variant)\s*=\s*["']$/i.test(before) ||
     /^\s*\|\s*["']$/.test(before) ||
     (before.includes("<") && /^\s*=/.test(after)) ||
-    (matchedValue === "Outline" && /<\s*$/.test(before) && /^\s*\/?>/.test(after)) ||
+    (matchedValue === "Outline" &&
+      /<\s*$/.test(before) &&
+      /^\s*\/?>/.test(after)) ||
     /\bclassName\s*=/.test(before) ||
-    /\bapp\s*=\s*["']$/i.test(before) ||
-    /\bid\s*:\s*["']$/i.test(before)
+    (isLowercaseOutline &&
+      /\b[\p{L}\p{N}_$]*(?:type|style|variant)\s*=/iu.test(before)) ||
+    (isLowercaseOutline && /\bapp\s*=\s*["']$/i.test(before)) ||
+    (isLowercaseOutline && /\bid\s*:\s*["']$/i.test(before))
   ) {
     return true;
   }
-  if (/\b(?:an?|the)\s+$/i.test(before) && /\b/i.test(after)) {
+  if (
+    isLowercaseOutline &&
+    /\b(?:an?|the)\s+$/i.test(before) &&
+    /\b/i.test(after)
+  ) {
     return true;
   }
   if (
@@ -122,7 +131,7 @@ function isAllowedOutlineUse(line, matchIndex) {
 function isHeroiconsOutlineUse(before, after) {
   return (
     /@heroicons\/[^"'`]*\/$/i.test(before) ||
-    /(?:^|["'`])heroicons\s+$/i.test(before) && /^["'`]/.test(after)
+    (/(?:^|["'`])heroicons\s+$/i.test(before) && /^["'`]/.test(after))
   );
 }
 
@@ -137,6 +146,13 @@ function isGenericOutlineIdentifier(before, after, matchedValue) {
     return true;
   }
   if (
+    matchedValue === "outline" &&
+    /^\s*$/.test(before) &&
+    /^\s*=/.test(after)
+  ) {
+    return true;
+  }
+  if (
     matchedValue === "Outline" &&
     /<\s*$/.test(before) &&
     /^\s*\/?>/.test(after)
@@ -144,9 +160,11 @@ function isGenericOutlineIdentifier(before, after, matchedValue) {
     return true;
   }
 
-  return /<[\p{L}_$][\p{L}\p{N}.$-]*(?:\s+[\p{L}_$][\p{L}\p{N}.$-]*(?:\s*=\s*[^\s>]+)?)*\s+$/u.test(
-    before
-  ) && /^\s*(?:=|\/?>)/.test(after);
+  return (
+    /<[\p{L}_$][\p{L}\p{N}.$-]*(?:\s+[\p{L}_$][\p{L}\p{N}.$-]*(?:\s*=\s*[^\s>]+)?)*\s+$/u.test(
+      before
+    ) && /^\s*(?:=|\/?>)/.test(after)
+  );
 }
 
 function isCommentContext(before) {

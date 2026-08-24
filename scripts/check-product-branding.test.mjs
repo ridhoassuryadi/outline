@@ -83,6 +83,52 @@ test("allows generic outline terminology and dependency package names", () => {
   assert.deepEqual(findProductBrandingViolations(files, contents), []);
 });
 
+test("allows lowercase outline in a variant-named assignment", () => {
+  const files = ["apps/web/src/routes/download.tsx"];
+  const contents = new Map([
+    [
+      "apps/web/src/routes/download.tsx",
+      'const buttonVariant = isPrimary ? "default" : "outline";',
+    ],
+  ]);
+
+  assert.deepEqual(findProductBrandingViolations(files, contents), []);
+});
+
+test("allows lowercase outline as a standalone multiline JSX prop", () => {
+  const files = ["app/components/NoteListItem.tsx"];
+  const contents = new Map([
+    [
+      "app/components/NoteListItem.tsx",
+      ["<DocumentIcon", "  outline={note.isDraft}", "/>"].join("\n"),
+    ],
+  ]);
+
+  assert.deepEqual(findProductBrandingViolations(files, contents), []);
+});
+
+test("reports capitalized Outline after an English article", () => {
+  const files = ["app/copy.ts"];
+  const contents = new Map([
+    ["app/copy.ts", 'const copy = "the Outline app";'],
+  ]);
+
+  assert.deepEqual(findProductBrandingViolations(files, contents), [
+    "app/copy.ts:1: Outline",
+  ]);
+});
+
+test("reports capitalized Outline used as an object id", () => {
+  const files = ["app/item.ts"];
+  const contents = new Map([
+    ["app/item.ts", 'const item = { id: "Outline" };'],
+  ]);
+
+  assert.deepEqual(findProductBrandingViolations(files, contents), [
+    "app/item.ts:1: Outline",
+  ]);
+});
+
 test("reports lowercase outline when it is used as a product value", () => {
   const files = ["app/product.ts", "app/icon.tsx"];
   const contents = new Map([
