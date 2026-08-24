@@ -83,6 +83,33 @@ test("allows generic outline terminology and dependency package names", () => {
   assert.deepEqual(findProductBrandingViolations(files, contents), []);
 });
 
+test("reports lowercase outline when it is used as a product value", () => {
+  const files = ["app/product.ts", "app/icon.tsx"];
+  const contents = new Map([
+    ["app/product.ts", "const product = outline;"],
+    ["app/icon.tsx", "const productIcon = <outline />;"],
+  ]);
+
+  assert.deepEqual(findProductBrandingViolations(files, contents), [
+    "app/icon.tsx:1: outline",
+    "app/product.ts:1: outline",
+  ]);
+});
+
+test("does not let a Heroicons path exempt a separate product string", () => {
+  const files = ["app/icons.ts"];
+  const contents = new Map([
+    [
+      "app/icons.ts",
+      'import { XMarkIcon } from "@heroicons/react/24/outline"; const product = "Outline";',
+    ],
+  ]);
+
+  assert.deepEqual(findProductBrandingViolations(files, contents), [
+    "app/icons.ts:1: Outline",
+  ]);
+});
+
 test("ignores legal paths and caller-specified exclusions", () => {
   const files = [
     "LICENSE",
@@ -119,7 +146,7 @@ test("returns stable sorted output independent of input order", () => {
   );
 });
 
-test("default CLI scope excludes plugin and server workspace sources", () => {
+test("default CLI scope includes apps/web/src and excludes plugins", () => {
   const fixtureRoot = mkdtempSync(resolve(tmpdir(), "petso-branding-"));
   const script = fileURLToPath(
     new URL("./check-product-branding.mjs", import.meta.url)
@@ -153,8 +180,9 @@ test("default CLI scope excludes plugin and server workspace sources", () => {
       encoding: "utf8",
     });
 
-    assert.equal(result.status, 0, result.stderr);
-    assert.match(result.stdout, /branding check passed/);
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /apps\/web\/src\/server\.ts:1: Outline/);
+    assert.doesNotMatch(result.stderr, /plugins\/plugin\.ts/);
   } finally {
     rmSync(fixtureRoot, { recursive: true, force: true });
   }

@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const defaultPaths = ["app", "shared", "public"];
+const defaultPaths = ["app", "shared", "public", "apps/web/src"];
 const productMarkerPattern =
   /getoutline\.com|outline-logo|outlineicon|(?<![\p{L}\p{N}_-])outline(?![\p{L}\p{N}_-])/giu;
 const legalPathPattern =
@@ -69,16 +69,16 @@ function firstForbiddenMarker(value) {
 }
 
 function isAllowedOutlineUse(line, matchIndex) {
-  if (/@heroicons\/|heroicons\s+outline/i.test(line)) {
-    return true;
-  }
-
   const before = line.slice(0, matchIndex);
   const after = line.slice(matchIndex + "outline".length);
+  const matchedValue = line.slice(matchIndex, matchIndex + "outline".length);
+  if (isHeroiconsOutlineUse(before, after)) {
+    return true;
+  }
   if (
     !isCommentContext(before) &&
     !isInsideQuotedValue(line, matchIndex) &&
-    line.slice(matchIndex, matchIndex + "outline".length) === "outline"
+    isGenericOutlineIdentifier(before, after, matchedValue)
   ) {
     return true;
   }
@@ -87,7 +87,7 @@ function isAllowedOutlineUse(line, matchIndex) {
     before.endsWith(".") ||
     before.endsWith("/") ||
     before.endsWith("${") ||
-    /<\/?\s*$/.test(before) ||
+    (matchedValue === "Outline" && /<\/?\s*$/.test(before)) ||
     /^\s*\./.test(after) ||
     /\breturn\s+$/i.test(before) ||
     /\bimport\b.*(?:[,{])\s*$/i.test(before) ||
@@ -98,7 +98,7 @@ function isAllowedOutlineUse(line, matchIndex) {
     /\b(?:type|variant)\s*=\s*["']$/i.test(before) ||
     /^\s*\|\s*["']$/.test(before) ||
     (before.includes("<") && /^\s*=/.test(after)) ||
-    /\boutline\s*(?:\/?>)/i.test(line) ||
+    (matchedValue === "Outline" && /<\s*$/.test(before) && /^\s*\/?>/.test(after)) ||
     /\bclassName\s*=/.test(before) ||
     /\bapp\s*=\s*["']$/i.test(before) ||
     /\bid\s*:\s*["']$/i.test(before)
@@ -117,6 +117,36 @@ function isAllowedOutlineUse(line, matchIndex) {
   }
 
   return /^\s*:\s*/.test(after);
+}
+
+function isHeroiconsOutlineUse(before, after) {
+  return (
+    /@heroicons\/[^"'`]*\/$/i.test(before) ||
+    /(?:^|["'`])heroicons\s+$/i.test(before) && /^["'`]/.test(after)
+  );
+}
+
+function isGenericOutlineIdentifier(before, after, matchedValue) {
+  if (/\b(?:const|let|var|class|function|interface|type)\s+$/i.test(before)) {
+    return true;
+  }
+  if (/^\s*\./.test(after)) {
+    return true;
+  }
+  if (/\b(?:type|style|variant)\s*(?::|=)\s*$/i.test(before)) {
+    return true;
+  }
+  if (
+    matchedValue === "Outline" &&
+    /<\s*$/.test(before) &&
+    /^\s*\/?>/.test(after)
+  ) {
+    return true;
+  }
+
+  return /<[\p{L}_$][\p{L}\p{N}.$-]*(?:\s+[\p{L}_$][\p{L}\p{N}.$-]*(?:\s*=\s*[^\s>]+)?)*\s+$/u.test(
+    before
+  ) && /^\s*(?:=|\/?>)/.test(after);
 }
 
 function isCommentContext(before) {
