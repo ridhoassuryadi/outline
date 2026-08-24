@@ -79,8 +79,23 @@ function isAllowedOutlineUse(line, matchIndex) {
   const after = line.slice(matchIndex + "outline".length);
   const matchedValue = line.slice(matchIndex, matchIndex + "outline".length);
   const isLowercaseOutline = matchedValue === "outline";
-  if (isHeroiconsOutlineUse(before, after)) {
+  if (isHeroiconsOutlineUse(before, after, matchedValue)) {
     return true;
+  }
+  if (isAllCapsTechnicalComment(before, after, matchedValue)) {
+    return true;
+  }
+  if (!isLowercaseOutline) {
+    if (before.endsWith("${")) {
+      return true;
+    }
+    return (
+      !isInsideQuotedValue(line, matchIndex) &&
+      (isGenericOutlineIdentifier(before, after, matchedValue) ||
+        /\bimport\b.*(?:[,{])\s*$/i.test(before) ||
+        /\bexport\s*\{[^}]*$/i.test(before) ||
+        (/<\s*$/.test(before) && /^\s+(?:[$\p{L}_]|\/?>)/u.test(after)))
+    );
   }
   if (
     !isCommentContext(before) &&
@@ -94,7 +109,6 @@ function isAllowedOutlineUse(line, matchIndex) {
     before.endsWith(".") ||
     before.endsWith("/") ||
     before.endsWith("${") ||
-    (matchedValue === "Outline" && /<\/?\s*$/.test(before)) ||
     /^\s*\./.test(after) ||
     /\breturn\s+$/i.test(before) ||
     /\bimport\b.*(?:[,{])\s*$/i.test(before) ||
@@ -105,9 +119,6 @@ function isAllowedOutlineUse(line, matchIndex) {
     /\b(?:type|variant)\s*=\s*["']$/i.test(before) ||
     /^\s*\|\s*["']$/.test(before) ||
     (before.includes("<") && /^\s*=/.test(after)) ||
-    (matchedValue === "Outline" &&
-      /<\s*$/.test(before) &&
-      /^\s*\/?>/.test(after)) ||
     /\bclassName\s*=/.test(before) ||
     (isLowercaseOutline &&
       /\b[\p{L}\p{N}_$]*(?:type|style|variant)\s*=/iu.test(before)) ||
@@ -140,6 +151,14 @@ function isHeroiconsOutlineUse(before, after) {
     /@heroicons\/[^"'`]*\/$/i.test(before) ||
     (/(?:^|["'`])heroicons\s+$/i.test(before) && /^["'`]/.test(after))
   );
+}
+
+function isAllCapsTechnicalComment(before, after, matchedValue) {
+  if (matchedValue !== "OUTLINE" || !isCommentContext(before)) {
+    return false;
+  }
+
+  return /^\s+(?:CSS|DEFAULT|FOCUS|PROPERTY|STYLE|VISUAL)\b/i.test(after);
 }
 
 function isGenericOutlineIdentifier(before, after, matchedValue) {

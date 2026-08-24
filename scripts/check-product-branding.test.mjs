@@ -140,6 +140,28 @@ test("reports capitalized Outline used as an object id", () => {
   ]);
 });
 
+test("reports capitalized Outline used as a product value", () => {
+  const files = ["app/product.ts"];
+  const contents = new Map([
+    ["app/product.ts", "const item = { product: Outline };"],
+  ]);
+
+  assert.deepEqual(findProductBrandingViolations(files, contents), [
+    "app/product.ts:1: Outline",
+  ]);
+});
+
+test("reports capitalized Outline used as a variant value", () => {
+  const files = ["app/button.tsx"];
+  const contents = new Map([
+    ["app/button.tsx", '<Button variant="Outline" />'],
+  ]);
+
+  assert.deepEqual(findProductBrandingViolations(files, contents), [
+    "app/button.tsx:1: Outline",
+  ]);
+});
+
 test("reports lowercase outline when it is used as a product value", () => {
   const files = ["app/product.ts", "app/icon.tsx"];
   const contents = new Map([
