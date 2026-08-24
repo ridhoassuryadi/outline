@@ -1,0 +1,161 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { resolve } from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+
+import { findProductBrandingViolations } from "./check-product-branding.mjs";
+
+test("reports every forbidden product marker with its path and line", () => {
+  const files = [
+    "app/name.ts",
+    "app/domain.ts",
+    "app/icon.tsx",
+    "public/logos/outline-logo-dark.png",
+  ];
+  const contents = new Map([
+    ["app/name.ts", 'export const product = "OuTlInE";'],
+    ["app/domain.ts", "first line\nhttps://GETOUTLINE.COM/start"],
+    ["app/icon.tsx", "first line\nsecond line\n<outlineicon />"],
+    ["public/logos/outline-logo-dark.png", ""],
+  ]);
+
+  assert.deepEqual(findProductBrandingViolations(files, contents), [
+    "app/domain.ts:2: GETOUTLINE.COM",
+    "app/icon.tsx:3: outlineicon",
+    "app/name.ts:1: OuTlInE",
+    "public/logos/outline-logo-dark.png:1: outline-logo",
+  ]);
+});
+
+test("allows generic outline terminology and dependency package names", () => {
+  const files = ["app/styles.tsx", "app/dependencies.ts"];
+  const contents = new Map([
+    [
+      "app/styles.tsx",
+      [
+        "outline: none;",
+        "outline-offset: 2px;",
+        'className="outline-none focus:outline-2"',
+        'import { XMarkIcon } from "@heroicons/react/24/outline";',
+        'const label = "Heroicons Outline";',
+        'const instruction = "Create an outline before writing.";',
+        "const outline = new URL(href);",
+        "if (outline.hostname === parsed.hostname) {}",
+        "return outline;",
+        "export const Outline = styled.div``;",
+        "export { Outline };",
+        'import Input, { Outline } from "./Input";',
+        "const field = <Outline />;",
+        "const focusedField = <Outline $focused={focused} />;",
+        "const Styled = styled.div` ${Outline} { border: 0; } `;",
+        "const icon = <DoneIcon outline />;",
+        "const draftIcon = <DocumentIcon outline={isDraft} />;",
+        'className="focus-visible:outline"',
+        'variant: "outline",',
+        '<Button variant="outline" />',
+        '<Button variant={selected ? "default" : "outline"} />',
+        '<Icon type="outline" />',
+        '| "outline"',
+        'const description = "Available styles: outline, filled, and solid.";',
+        'const alt = "Friendly details in outline, filled, and solid styles.";',
+        "/* Hide the default outline on chart elements. */",
+        "/* Add a light outline around the selected image. */",
+        "/* OUTLINE PROPERTY COLORS */",
+        ".outline { outline: 2px solid currentColor; }",
+        'const command = "/outline";',
+        '<zapier-app-directory app="outline" />',
+        'const plugin = { id: "outline" };',
+      ].join("\n"),
+    ],
+    [
+      "app/dependencies.ts",
+      [
+        'import roving from "@getoutline/react-roving-tabindex";',
+        'import passport from "@outlinewiki/koa-passport";',
+        'import { EditIcon } from "outline-icons";',
+      ].join("\n"),
+    ],
+  ]);
+
+  assert.deepEqual(findProductBrandingViolations(files, contents), []);
+});
+
+test("ignores legal paths and caller-specified exclusions", () => {
+  const files = [
+    "LICENSE",
+    "docs/LEGAL.txt",
+    "vendor/COPYRIGHT",
+    "legal/NOTICE.txt",
+    "third-party/attribution.txt",
+  ];
+  const contents = new Map(
+    files.map((file) => [file, "Outline getoutline.com"])
+  );
+
+  assert.deepEqual(
+    findProductBrandingViolations(files, contents, {
+      ignoredPaths: ["third-party/attribution.txt"],
+    }),
+    []
+  );
+});
+
+test("returns stable sorted output independent of input order", () => {
+  const contents = new Map([
+    ["z-last.ts", "Outline"],
+    ["a-first.ts", "Outline\ngetoutline.com"],
+  ]);
+
+  assert.deepEqual(
+    findProductBrandingViolations(["z-last.ts", "a-first.ts"], contents),
+    [
+      "a-first.ts:1: Outline",
+      "a-first.ts:2: getoutline.com",
+      "z-last.ts:1: Outline",
+    ]
+  );
+});
+
+test("default CLI scope excludes plugin and server workspace sources", () => {
+  const fixtureRoot = mkdtempSync(resolve(tmpdir(), "petso-branding-"));
+  const script = fileURLToPath(
+    new URL("./check-product-branding.mjs", import.meta.url)
+  );
+
+  try {
+    for (const directory of [
+      "app",
+      "shared",
+      "public",
+      "plugins",
+      "apps/web/src",
+    ]) {
+      mkdirSync(resolve(fixtureRoot, directory), { recursive: true });
+    }
+    writeFileSync(
+      resolve(fixtureRoot, "app/runtime.ts"),
+      'const app = "Petso";'
+    );
+    writeFileSync(
+      resolve(fixtureRoot, "plugins/plugin.ts"),
+      'const id = "Outline";'
+    );
+    writeFileSync(
+      resolve(fixtureRoot, "apps/web/src/server.ts"),
+      'const legacy = "Outline";'
+    );
+
+    const result = spawnSync(process.execPath, [script], {
+      cwd: fixtureRoot,
+      encoding: "utf8",
+    });
+
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /branding check passed/);
+  } finally {
+    rmSync(fixtureRoot, { recursive: true, force: true });
+  }
+});
