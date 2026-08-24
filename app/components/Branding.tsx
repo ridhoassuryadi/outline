@@ -2,14 +2,14 @@ import * as React from "react";
 import styled from "styled-components";
 import { depths, s } from "@shared/styles";
 import env from "~/env";
-import OutlineIcon from "./Icons/OutlineIcon";
+import { PetsoIcon } from "./Icons/PetsoIcon";
 type Props = {
   href?: string;
 };
 function Branding({ href = env.URL }: Props) {
   return (
     <Link href={href} target="_blank">
-      <OutlineIcon size={20} />
+      <PetsoIcon size={20} />
       &nbsp;{env.APP_NAME}
     </Link>
   );

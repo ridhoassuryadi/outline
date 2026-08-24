@@ -11,7 +11,7 @@ import ImportModel from "~/models/Import";
 import Button from "~/components/Button";
 import Heading from "~/components/Heading";
 import MarkdownIcon from "~/components/Icons/MarkdownIcon";
-import OutlineIcon from "~/components/Icons/OutlineIcon";
+import { PetsoIcon } from "~/components/Icons/PetsoIcon";
 import Item from "~/components/List/Item";
 import PaginatedList from "~/components/PaginatedList";
 import Scene from "~/components/Scene";
@@ -68,7 +68,7 @@ function useImportsConfig() {
             appName,
           }
         ),
-        icon: <OutlineIcon size={28} cover />,
+        icon: <PetsoIcon size={28} cover />,
         action: (
           <Button
             type="submit"
