@@ -6,6 +6,14 @@ const component = createLazyComponent(async () => ({
   default: SettingsComponent,
 }));
 describe("PluginManager", () => {
+  it("does not load legacy knowledge-base plugins into Petso", async () => {
+    await PluginManager.loadPlugins();
+
+    expect(PluginManager.isLoaded).toBe(true);
+    expect(PluginManager.getHook(Hook.Settings, "slack")).toBeUndefined();
+    expect(PluginManager.getHook(Hook.Settings, "zapier")).toBeUndefined();
+  });
+
   it("returns registered hooks from observable plugin arrays", () => {
     PluginManager.add([
       {

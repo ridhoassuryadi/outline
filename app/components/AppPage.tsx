@@ -36,9 +36,9 @@ interface Props {
 /**
  * Shared frame for the pet store pages.
  *
- * Loads the pet store data once per mount and renders inside Outline's Scene
+ * Loads the pet store data once per mount and renders inside the app scene
  * so the sidebar, header and page chrome stay identical to the rest of the app.
- * The frame is built from Outline's own components so it follows the theme –
+ * The frame is built from shared components so it follows the theme –
  * hard-coded colours here left every page unreadable in dark mode.
  *
  * @returns the rendered scene.

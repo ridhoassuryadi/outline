@@ -50,13 +50,7 @@ function APIAndAccess() {
             defaults="Create personal API keys to authenticate with the API and programatically control
       your workspace's data. For more details see the <em>developer documentation</em>."
             components={{
-              em: (
-                <a
-                  href="https://www.getoutline.com/developers"
-                  target="_blank"
-                  rel="noreferrer"
-                />
-              ),
+              em: <a href="/settings" target="_blank" rel="noreferrer" />,
             }}
           />
         </Text>

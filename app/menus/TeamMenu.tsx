@@ -5,11 +5,7 @@ import {
   navigateToWorkspaceSettings,
   logout,
 } from "~/actions/definitions/navigation";
-import {
-  createTeam,
-  switchTeamsList,
-  desktopLoginTeam,
-} from "~/actions/definitions/teams";
+import { createTeam, switchTeamsList } from "~/actions/definitions/teams";
 import useActionContext from "~/hooks/useActionContext";
 import { DropdownMenu } from "~/components/Menu/DropdownMenu";
 import { ActionSeparator } from "~/actions";
@@ -26,7 +22,6 @@ const TeamMenu: React.FC = ({ children }: Props) => {
     () => [
       ...switchTeamsList(context),
       createTeam,
-      desktopLoginTeam,
       ActionSeparator,
       navigateToWorkspaceSettings,
       logout,

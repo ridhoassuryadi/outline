@@ -56,7 +56,7 @@ const ContentEditable = React.forwardRef(function ContentEditable_(
     focus: () => {
       if (contentRef.current) {
         contentRef.current.focus();
-        // looks unnecessary but required because of https://github.com/outline/outline/issues/5198
+        // This extra check is required to place the caret in an empty field.
         if (!contentRef.current.innerText) {
           placeCaret(contentRef.current, true);
         }

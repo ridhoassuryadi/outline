@@ -295,16 +295,6 @@ export function urlify(
 ): string {
   return `${origin}${path}`;
 }
-/**
- * Converts a path to a desktop app URL using the outline:// protocol.
- *
- * @param path The path to convert.
- * @param origin Optional origin to use instead of `window.location.origin`.
- * @returns The desktop app URL.
- */
-export function desktopify(path: string, origin?: string): string {
-  return urlify(path, origin).replace(/^https?:\/\//, "outline://");
-}
 /** Route matcher for a notebook slug. */
 export const matchNotebookSlug =
   ":notebookSlug([0-9a-zA-Z-_~]*-[a-zA-z0-9]{10,15})";

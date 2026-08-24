@@ -60,7 +60,7 @@ declare global {
       /**
        * Loads the authentication configuration for the given host from the main
        * process, bypassing renderer CORS restrictions. Used to verify a host is
-       * a reachable Outline installation before switching to it.
+       * a reachable Petso installation before switching to it.
        */
       loadAuthConfig: (host: string) => Promise<{
         providers: unknown[];

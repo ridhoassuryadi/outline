@@ -2,10 +2,10 @@ import { UserRole } from "@shared/types";
 import type { locales } from "@shared/utils/date";
 
 /**
- * Maps a Pet Store role to the closest Outline role used by Catatan.
+ * Maps a Pet Store role to the closest role used by the application.
  *
  * @param role the Pet Store role returned by the API.
- * @returns the role understood by the Outline models.
+ * @returns the role understood by the application models.
  */
 export function mapPetStoreRole(role: string): UserRole {
   if (role === "owner" || role === "manager") {
@@ -15,10 +15,10 @@ export function mapPetStoreRole(role: string): UserRole {
 }
 
 /**
- * Maps a Pet Store locale to a locale supported by the Outline frontend.
+ * Maps a Pet Store locale to a locale supported by the frontend.
  *
  * @param language the locale returned by the API.
- * @returns a supported Outline locale.
+ * @returns a supported application locale.
  */
 export function mapPetStoreLanguage(language: string): keyof typeof locales {
   if (language === "id_ID") {

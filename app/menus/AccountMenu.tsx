@@ -5,11 +5,6 @@ import {
   navigateToProfileSettings,
   navigateToAccountPreferences,
   openKeyboardShortcuts,
-  openChangelog,
-  openNoteation,
-  openAPINoteation,
-  openBugReportUrl,
-  openFeedbackUrl,
   logout,
 } from "~/actions/definitions/navigation";
 import { changeTheme } from "~/actions/definitions/settings";
@@ -24,12 +19,6 @@ const AccountMenu: React.FC = ({ children }: Props) => {
   const actions = React.useMemo(
     () => [
       openKeyboardShortcuts,
-      openNoteation,
-      openAPINoteation,
-      ActionSeparator,
-      openChangelog,
-      openFeedbackUrl,
-      openBugReportUrl,
       changeTheme,
       navigateToProfileSettings,
       navigateToAccountPreferences,

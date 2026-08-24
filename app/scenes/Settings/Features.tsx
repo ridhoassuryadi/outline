@@ -74,7 +74,7 @@ function Features() {
                         <Text
                           as="a"
                           weight="bold"
-                          href="https://docs.getoutline.com/s/guide/doc/mcp-6j9jtENNKL"
+                          href="/settings"
                           target="_blank"
                           rel="noopener noreferrer"
                         />

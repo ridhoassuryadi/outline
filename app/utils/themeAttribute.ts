@@ -1,7 +1,7 @@
 /**
  * Records the theme in use on the root element.
  *
- * Outline's theme lives in JavaScript, handed to styled-components. Anything
+ * The app theme lives in JavaScript, handed to styled-components. Anything
  * styled in plain CSS – the Tailwind utility classes the pet store pages are
  * built from – has no way to see it, so it stays on its light-mode palette and
  * turns unreadable. This puts the choice somewhere CSS can match on.

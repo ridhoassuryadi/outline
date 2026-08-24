@@ -1,9 +1,6 @@
 import type { Command } from "prosemirror-state";
 import { TextSelection } from "prosemirror-state";
 import Extension from "../lib/Extension";
-/**
- * GitHub Issue: https://github.com/outline/outline/issues/10681
- */
 export default class DeleteNearAtom extends Extension {
   get name() {
     return "deleteNearAtom";

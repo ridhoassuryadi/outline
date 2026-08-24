@@ -5,7 +5,7 @@ import { s } from "@shared/styles";
  *
  * The ported Tailwind UI kit is light-only – it paints `bg-white` and
  * `text-gray-900` directly – so anything built from it disappears when the
- * app is in dark mode. These primitives take their colours from Outline's
+ * app is in dark mode. These primitives take their colours from the app's
  * theme instead, which is the only thing that follows the user's choice.
  * Layout classes from Tailwind are colour-neutral and can still be used
  * alongside them.

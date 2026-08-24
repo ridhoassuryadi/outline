@@ -5,7 +5,7 @@
  * Copyright 2016 Google Inc. All Rights Reserved.
  * Licensed under the Apache License, Version 2.0
  *
- * Only the three plugins used by Outline are included:
+ * Only the three plugins used by the application are included:
  * - eventTracker
  * - outboundLinkTracker
  * - urlChangeTracker

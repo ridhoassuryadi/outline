@@ -7,7 +7,6 @@ import ButtonLarge from "~/components/ButtonLarge";
 import InputLarge from "~/components/InputLarge";
 import PluginIcon from "~/components/PluginIcon";
 import { client } from "~/utils/ApiClient";
-import Desktop from "~/utils/Desktop";
 import { getRedirectUrl } from "~/utils/urls";
 import { PasskeyAuthenticationProvider } from "./PasskeyAuthenticationProvider";
 type Props = React.ComponentProps<typeof ButtonLarge> & {
@@ -26,7 +25,7 @@ function AuthenticationProvider(props: Props) {
   const [email, setEmail] = React.useState("");
   const { isCreate, id, name, authUrl, onEmailSuccess, preferOTP, ...rest } =
     props;
-  const clientType = Desktop.isElectron() ? Client.Desktop : Client.Web;
+  const clientType = Client.Web;
   const handleChangeEmail = (event: React.ChangeEvent<HTMLInputElement>) => {
     setEmail(event.target.value);
   };

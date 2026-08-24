@@ -103,7 +103,7 @@ const Swatch = styled.span<{
   background-clip: padding-box;
   transition: transform 100ms ease;
 
-  /* Outline colors that would otherwise blend into the current background. */
+  /* Colors that would otherwise blend into the current background. */
   ${(props) =>
     (props.theme.isDark ? props.$luminance < 0.1 : props.$luminance > 0.85) &&
     css`

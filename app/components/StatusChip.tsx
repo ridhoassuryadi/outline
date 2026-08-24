@@ -60,7 +60,7 @@ const Chip = styled.span<{
 `;
 /**
  * A status pill using the app's own theme colours, so pet store records read
- * the same as the rest of Outline rather than carrying their own palette.
+ * the same as the rest of the application rather than carrying their own palette.
  *
  * @param status the record status.
  * @returns the rendered chip.

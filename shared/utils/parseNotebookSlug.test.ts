@@ -10,20 +10,20 @@ describe("#parseNotebookSlug", () => {
   it("should work with paths after document slug", () => {
     expect(
       parseNotebookSlug(
-        "http://mywiki.getoutline.com/notebook/test-ANzZwgv2RG/recent"
+        "http://mywiki.petso.example/notebook/test-ANzZwgv2RG/recent"
       )
     ).toEqual("test-ANzZwgv2RG");
   });
   it("should work with hash", () => {
     expect(
       parseNotebookSlug(
-        "http://mywiki.getoutline.com/notebook/test-ANzZwgv2RG#state"
+        "http://mywiki.petso.example/notebook/test-ANzZwgv2RG#state"
       )
     ).toEqual("test-ANzZwgv2RG");
   });
   it("should work with subdomain qualified url", () => {
     expect(
-      parseNotebookSlug("http://mywiki.getoutline.com/notebook/test-ANzZwgv2RG")
+      parseNotebookSlug("http://mywiki.petso.example/notebook/test-ANzZwgv2RG")
     ).toEqual("test-ANzZwgv2RG");
   });
   it("should work with path", () => {

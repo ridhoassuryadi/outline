@@ -16,6 +16,7 @@ const legalPathPattern =
 const lockfilePattern =
   /(?:^|\/)(?:bun\.lockb?|package-lock\.json|pnpm-lock\.yaml|yarn\.lock)$/i;
 const generatedLocalePattern = /(?:^|\/)locales(?:\/|$)/i;
+const provenanceNoticePattern = /^shared\/i18n\/README\.md$/i;
 const testFilePattern =
   /(?:\.(?:e2e|spec|test)\.[cm]?[jt]sx?|__snapshots__\/)/i;
 
@@ -107,7 +108,6 @@ function isAllowedOutlineUse(line, matchIndex) {
   if (
     /:\s*$/.test(before) ||
     before.endsWith(".") ||
-    before.endsWith("/") ||
     before.endsWith("${") ||
     /^\s*\./.test(after) ||
     /\breturn\s+$/i.test(before) ||
@@ -121,9 +121,7 @@ function isAllowedOutlineUse(line, matchIndex) {
     (before.includes("<") && /^\s*=/.test(after)) ||
     /\bclassName\s*=/.test(before) ||
     (isLowercaseOutline &&
-      /\b[\p{L}\p{N}_$]*(?:type|style|variant)\s*=/iu.test(before)) ||
-    (isLowercaseOutline && /\bapp\s*=\s*["']$/i.test(before)) ||
-    (isLowercaseOutline && /\bid\s*:\s*["']$/i.test(before))
+      /\b[\p{L}\p{N}_$]*(?:type|style|variant)\s*=/iu.test(before))
   ) {
     return true;
   }
@@ -185,6 +183,13 @@ function isGenericOutlineIdentifier(before, after, matchedValue) {
   ) {
     return true;
   }
+  if (
+    matchedValue === "Outline" &&
+    /<\/\s*$/.test(before) &&
+    /^\s*>/.test(after)
+  ) {
+    return true;
+  }
 
   return (
     /<[\p{L}_$][\p{L}\p{N}.$-]*(?:\s+[\p{L}_$][\p{L}\p{N}.$-]*(?:\s*=\s*[^\s>]+)?)*\s+$/u.test(
@@ -225,7 +230,8 @@ function isIgnoredPath(file, ignoredPaths) {
   if (
     legalPathPattern.test(file) ||
     lockfilePattern.test(file) ||
-    generatedLocalePattern.test(file)
+    generatedLocalePattern.test(file) ||
+    provenanceNoticePattern.test(file)
   ) {
     return true;
   }

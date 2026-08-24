@@ -33,7 +33,6 @@ import {
   RestoreIcon,
   EditIcon,
   EmbedIcon,
-  OpenIcon,
   SplitIcon,
 } from "outline-icons";
 import { toast } from "sonner";
@@ -87,7 +86,6 @@ import {
   searchPath,
   notePath,
   urlify,
-  desktopify,
   trashPath,
   noteEditPath,
 } from "~/utils/routeHelpers";
@@ -103,8 +101,6 @@ import type {
 } from "~/types";
 import lazyWithRetry from "~/utils/lazyWithRetry";
 import env from "~/env";
-import { isMac, isWindows } from "@shared/utils/browser";
-import isCloudHosted from "~/utils/isCloudHosted";
 import NoteMove from "~/components/NoteExplorer/NoteMove";
 const Insights = lazyWithRetry(
   () => import("~/scenes/Note/components/Insights")
@@ -985,31 +981,6 @@ export const printNote = createAction({
     setTimeout(window.print, 0);
   },
 });
-export const openNoteInDesktop = createAction({
-  name: ({ t }) => t("Open in desktop app"),
-  analyticsName: "Open in desktop",
-  section: ActiveNoteSection,
-  icon: <OpenIcon />,
-  visible: ({ activeNoteId, stores }) => {
-    if (!activeNoteId) {
-      return false;
-    }
-    const note = stores.notes.get(activeNoteId);
-    return (
-      isCloudHosted &&
-      (isMac || isWindows) &&
-      !!note &&
-      !note.isDeleted &&
-      !isMobile()
-    );
-  },
-  perform: ({ activeNoteId, stores }) => {
-    const note = activeNoteId ? stores.notes.get(activeNoteId) : undefined;
-    if (note) {
-      window.location.href = desktopify(notePath(note));
-    }
-  },
-});
 export const openNoteInSplit = createAction({
   name: ({ t }) => t("Open in split view"),
   analyticsName: "Open document in split view",
@@ -1599,7 +1570,6 @@ export const rootNoteActions = [
   openNoteComments,
   openNoteHistory,
   openNoteInsights,
-  openNoteInDesktop,
   openNoteInSplit,
   shareNote,
 ];

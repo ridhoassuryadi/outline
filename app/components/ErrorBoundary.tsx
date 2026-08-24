@@ -5,7 +5,6 @@ import type { TFunction } from "i18next";
 import { Trans, useTranslation } from "react-i18next";
 import styled from "styled-components";
 import { s } from "@shared/styles";
-import { UrlHelper } from "@shared/utils/UrlHelper";
 import Button from "~/components/Button";
 import CenteredContent from "~/components/CenteredContent";
 import Heading from "~/components/Heading";
@@ -13,7 +12,6 @@ import PageTitle from "~/components/PageTitle";
 import Text from "~/components/Text";
 import env from "~/env";
 import Logger from "~/utils/Logger";
-import isCloudHosted from "~/utils/isCloudHosted";
 import Storage from "@shared/utils/Storage";
 import { deleteAllDatabases } from "~/utils/developer";
 import Flex from "./Flex";
@@ -97,9 +95,6 @@ class ErrorBoundaryClass extends React.Component<Props> {
   handleShowDetails = () => {
     this.showDetails = true;
   };
-  handleReportBug = () => {
-    window.open(isCloudHosted ? UrlHelper.contact : UrlHelper.github);
-  };
   handleClearCache = async () => {
     await deleteAllDatabases();
     Storage.clear();
@@ -109,7 +104,7 @@ class ErrorBoundaryClass extends React.Component<Props> {
     const { t, component: Component = CenteredContent, showTitle } = this.props;
     if (this.error) {
       const error = this.error;
-      const isReported = !!env.SENTRY_DSN && isCloudHosted;
+      const isReported = !!env.SENTRY_DSN;
       const isChunkError = [
         "module script failed",
         "dynamically imported module",
@@ -178,11 +173,7 @@ class ErrorBoundaryClass extends React.Component<Props> {
             <Button onClick={this.handleReload} neutral={this.isRepeatedError}>
               {t("Reload")}
             </Button>
-            {this.showDetails ? (
-              <Button onClick={this.handleReportBug} neutral>
-                <Trans>Report a bug</Trans>
-              </Button>
-            ) : (
+            {!this.showDetails && (
               <Button onClick={this.handleShowDetails} neutral>
                 <Trans>Show detail</Trans>…
               </Button>

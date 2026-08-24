@@ -7,9 +7,9 @@ type Options = {
   /** Whether list items are rendered without blank lines between them. */
   tightLists?: boolean;
   /**
-   * Whether to emit portable, standard CommonMark intended to leave Outline,
+   * Whether to emit portable, standard CommonMark intended to leave the app,
    * such as when copying to the clipboard or exporting. When false the
-   * serializer uses Outline's internal escaped representation, which round-trips
+   * serializer uses the app's internal escaped representation, which round-trips
    * losslessly through its own parser but is not standard Markdown.
    */
   commonMark?: boolean;

@@ -1,7 +1,7 @@
-import { observer } from "mobx-react";
 import styled from "styled-components";
-import Logger from "~/utils/Logger";
-import { Hook, PluginManager, usePluginValue } from "~/utils/PluginManager";
+import GoogleIcon from "~/components/Icons/GoogleIcon";
+import { PetsoIcon } from "~/components/Icons/PetsoIcon";
+
 type Props = {
   /** The ID of the plugin to render an Icon for. */
   id: string;
@@ -11,22 +11,21 @@ type Props = {
   color?: string;
 };
 /**
- * Renders an icon defined in a plugin (Hook.Icon).
+ * Renders a local icon for an authentication provider.
+ *
+ * @param props - authentication provider icon options.
+ * @returns the provider icon in a consistently sized container.
  */
 function PluginIcon({ id, color, size = 24 }: Props) {
-  const Icon = usePluginValue(Hook.Icon, id);
-  if (Icon) {
-    return (
-      <IconPosition>
-        <Icon size={size} fill={color} />
-      </IconPosition>
-    );
-  }
-  if (PluginManager.isLoaded) {
-    Logger.warn("No Icon registered for plugin", { id });
-  }
-  return null;
+  const Icon = id === "google" ? GoogleIcon : PetsoIcon;
+
+  return (
+    <IconPosition>
+      <Icon size={size} color={color} />
+    </IconPosition>
+  );
 }
+
 const IconPosition = styled.div`
   display: flex;
   align-items: center;
@@ -35,4 +34,5 @@ const IconPosition = styled.div`
   width: 24px;
   height: 24px;
 `;
-export default observer(PluginIcon);
+
+export default PluginIcon;

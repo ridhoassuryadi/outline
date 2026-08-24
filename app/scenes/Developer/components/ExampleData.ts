@@ -7,7 +7,7 @@ export interface Example {
 }
 /**
  * A collection of example ProseMirror documents to demonstrate diffing capabilities.
- * These examples cover various node types and complexity levels supported by the Outline editor.
+ * These examples cover various node types and complexity levels supported by the rich text editor.
  * Node and mark names are matched against those defined in the shared editor schema.
  */
 export const examples: Example[] = [
@@ -2222,8 +2222,8 @@ export const examples: Example[] = [
             {
               type: "image",
               attrs: {
-                src: "https://www.getoutline.com/images/screenshot.png",
-                alt: "Outline",
+                src: "/images/Icon-1024.png",
+                alt: "Petso",
               },
             },
           ],
@@ -2428,7 +2428,7 @@ export const examples: Example[] = [
         {
           type: "attachment",
           attrs: {
-            href: "https://www.getoutline.com/dummy.pdf",
+            href: "/dummy.pdf",
             title: "dummy.pdf",
             size: 12345,
             preview: true,
@@ -2460,7 +2460,7 @@ export const examples: Example[] = [
         {
           type: "video",
           attrs: {
-            src: "https://www.getoutline.com/dummy.mp4",
+            src: "/dummy.mp4",
             title: "dummy.mp4",
             width: 640,
             height: 480,
@@ -2637,7 +2637,7 @@ export const examples: Example[] = [
               marks: [
                 {
                   type: "link",
-                  attrs: { href: "https://www.getoutline.com" },
+                  attrs: { href: "/" },
                 },
               ],
               text: "this document",

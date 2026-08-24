@@ -278,7 +278,7 @@ const embeds: EmbedDescriptor[] = [
       if (matches[0].includes("/embed")) {
         return matches[0];
       }
-      return `https://www.figma.com/embed?embed_host=outline&url=${encodeURIComponent(matches[0])}`;
+      return `https://www.figma.com/embed?embed_host=petso&url=${encodeURIComponent(matches[0])}`;
     },
     icon: <Img src="/images/figma.png" alt="Figma" />,
   }),

@@ -2,7 +2,6 @@ import path from "node:path";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import browserslistToEsbuild from "browserslist-to-esbuild";
-import webpackStats from "rollup-plugin-webpack-stats";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 const NODE_ENV = process.env.NODE_ENV || "development";
@@ -145,8 +144,6 @@ export default () =>
           ],
         },
       }),
-      // Generate a stats.json file for webpack that will be consumed by RelativeCI
-      webpackStats(),
     ],
     resolve: {
       alias: {
@@ -157,7 +154,7 @@ export default () =>
     build: {
       outDir: "./build/app",
       manifest: true,
-      sourcemap: process.env.CI ? false : "hidden",
+      sourcemap: false,
       minify: "oxc",
       // Prevent asset inlining as it does not conform to CSP rules
       assetsInlineLimit: 0,

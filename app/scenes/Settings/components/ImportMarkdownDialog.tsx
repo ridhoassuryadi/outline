@@ -11,7 +11,7 @@ function ImportMarkdownDialog() {
     <>
       <Text as="p">
         <Trans
-          defaults="You can import a zip file that was previously exported from an Outline installation – notebooks, documents, and images will be imported. In Outline, open <em>Export</em> in the Settings sidebar and click on <em>Export Data</em>."
+          defaults="You can import a zip file that was previously exported from another workspace – notebooks, documents, and images will be imported. Open <em>Export</em> in the Settings sidebar and click on <em>Export Data</em>."
           components={{
             em: <strong />,
           }}

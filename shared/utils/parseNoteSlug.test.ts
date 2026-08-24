@@ -9,17 +9,17 @@ describe("#parseNoteSlug", () => {
   });
   it("should work with paths after document slug", () => {
     expect(
-      parseNoteSlug("http://mywiki.getoutline.com/doc/my-doc-y4j4tR4UuV/edit")
+      parseNoteSlug("http://mywiki.petso.example/doc/my-doc-y4j4tR4UuV/edit")
     ).toEqual("my-doc-y4j4tR4UuV");
   });
   it("should work with hash", () => {
     expect(
-      parseNoteSlug("http://mywiki.getoutline.com/doc/my-doc-y4j4tR4UuV#state")
+      parseNoteSlug("http://mywiki.petso.example/doc/my-doc-y4j4tR4UuV#state")
     ).toEqual("my-doc-y4j4tR4UuV");
   });
   it("should work with subdomain qualified url", () => {
     expect(
-      parseNoteSlug("http://mywiki.getoutline.com/doc/my-doc-y4j4tR4UuV")
+      parseNoteSlug("http://mywiki.petso.example/doc/my-doc-y4j4tR4UuV")
     ).toEqual("my-doc-y4j4tR4UuV");
   });
   it("should work with path", () => {

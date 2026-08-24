@@ -138,9 +138,9 @@ export enum IntegrationType {
   Embed = "embed",
   /** An integration that captures analytics data. */
   Analytics = "analytics",
-  /** An integration that maps an Outline user to an external service. */
+  /** An integration that maps an app user to an external service. */
   LinkedAccount = "linkedAccount",
-  /** An integration that imports documents into Outline. */
+  /** An integration that imports documents into the app. */
   Import = "import",
 }
 export enum IntegrationService {

@@ -1,8 +1,7 @@
-import { ArrowIcon, PlusIcon } from "outline-icons";
+import { PlusIcon } from "outline-icons";
 import styled from "styled-components";
 import { stringToColor } from "@shared/utils/color";
 import type RootStore from "~/stores/RootStore";
-import { LoginDialog } from "~/scenes/Login/components/LoginDialog";
 import TeamNew from "~/scenes/TeamNew";
 import TeamLogo from "~/components/TeamLogo";
 import {
@@ -11,8 +10,6 @@ import {
   createExternalLinkAction,
 } from "~/actions";
 import type { ActionContext, ExternalLinkAction } from "~/types";
-import Desktop from "~/utils/Desktop";
-import { dialogActionFactory } from "./common";
 import { TeamSection } from "../sections";
 export const switchTeamsList = ({ stores }: { stores: RootStore }) =>
   stores.auth.availableTeams?.map<ExternalLinkAction>((session) =>
@@ -70,19 +67,8 @@ export const createTeam = createAction({
     }
   },
 });
-export const desktopLoginTeam = dialogActionFactory({
-  analyticsName: "Login to workspace",
-  section: TeamSection,
-  name: (t) => t("Login to workspace"),
-  title: (t) => t("Login to workspace"),
-  content: () => <LoginDialog />,
-  icon: <ArrowIcon />,
-  keywords: "change switch workspace organization team",
-  stopEvent: true,
-  visible: () => Desktop.isElectron(),
-});
 const StyledTeamLogo = styled(TeamLogo)`
   border-radius: 2px;
   border: 0;
 `;
-export const rootTeamActions = [switchTeam, createTeam, desktopLoginTeam];
+export const rootTeamActions = [switchTeam, createTeam];

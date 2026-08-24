@@ -50,6 +50,7 @@ test("allows generic outline terminology and dependency package names", () => {
         'import Input, { Outline } from "./Input";',
         "const field = <Outline />;",
         "const focusedField = <Outline $focused={focused} />;",
+        "const nestedField = <Outline></Outline>;",
         "const Styled = styled.div` ${Outline} { border: 0; } `;",
         "const icon = <DoneIcon outline />;",
         "const draftIcon = <DocumentIcon outline={isDraft} />;",
@@ -65,9 +66,6 @@ test("allows generic outline terminology and dependency package names", () => {
         "/* Add a light outline around the selected image. */",
         "/* OUTLINE PROPERTY COLORS */",
         ".outline { outline: 2px solid currentColor; }",
-        'const command = "/outline";',
-        '<zapier-app-directory app="outline" />',
-        'const plugin = { id: "outline" };',
       ].join("\n"),
     ],
     [
@@ -81,6 +79,29 @@ test("allows generic outline terminology and dependency package names", () => {
   ]);
 
   assert.deepEqual(findProductBrandingViolations(files, contents), []);
+});
+
+test("reports lowercase product identifiers in vendor URLs and integrations", () => {
+  const files = ["app/vendor.tsx"];
+  const contents = new Map([
+    [
+      "app/vendor.tsx",
+      [
+        'const releases = "https://github.com/outline/outline/releases";',
+        'const command = "/outline";',
+        '<zapier-app-directory app="outline" />',
+        'const plugin = { id: "outline" };',
+      ].join("\n"),
+    ],
+  ]);
+
+  assert.deepEqual(findProductBrandingViolations(files, contents), [
+    "app/vendor.tsx:1: outline",
+    "app/vendor.tsx:1: outline",
+    "app/vendor.tsx:2: outline",
+    "app/vendor.tsx:3: outline",
+    "app/vendor.tsx:4: outline",
+  ]);
 });
 
 test("allows lowercase outline in a variant-named assignment", () => {
@@ -225,7 +246,7 @@ test("returns stable sorted output independent of input order", () => {
   );
 });
 
-test("default CLI scope includes apps/web/src and excludes plugins", () => {
+test("default CLI scope includes apps/web and excludes unbundled plugins", () => {
   const fixtureRoot = mkdtempSync(resolve(tmpdir(), "petso-branding-"));
   const script = fileURLToPath(
     new URL("./check-product-branding.mjs", import.meta.url)
@@ -236,7 +257,8 @@ test("default CLI scope includes apps/web/src and excludes plugins", () => {
       "app",
       "shared",
       "public",
-      "plugins",
+      "plugins/example/client",
+      "plugins/example/server",
       "apps/web/src",
       "apps/web/public",
     ]) {
@@ -247,17 +269,22 @@ test("default CLI scope includes apps/web/src and excludes plugins", () => {
       'const app = "Petso";'
     );
     writeFileSync(
-      resolve(fixtureRoot, "plugins/plugin.ts"),
+      resolve(fixtureRoot, "plugins/example/client/index.tsx"),
       'const id = "Outline";'
+    );
+    writeFileSync(
+      resolve(fixtureRoot, "plugins/example/server/index.ts"),
+      'const id = "Outline";'
+    );
+    writeFileSync(
+      resolve(fixtureRoot, "plugins/example/plugin.json"),
+      '{ "name": "Outline" }'
     );
     writeFileSync(
       resolve(fixtureRoot, "apps/web/src/server.ts"),
       'const legacy = "Outline";'
     );
-    writeFileSync(
-      resolve(fixtureRoot, "apps/web/public/brand.txt"),
-      "Outline"
-    );
+    writeFileSync(resolve(fixtureRoot, "apps/web/public/brand.txt"), "Outline");
 
     const result = spawnSync(process.execPath, [script], {
       cwd: fixtureRoot,
@@ -267,7 +294,9 @@ test("default CLI scope includes apps/web/src and excludes plugins", () => {
     assert.equal(result.status, 1, result.stderr);
     assert.match(result.stderr, /apps\/web\/src\/server\.ts:1: Outline/);
     assert.match(result.stderr, /apps\/web\/public\/brand\.txt:1: Outline/);
-    assert.doesNotMatch(result.stderr, /plugins\/plugin\.ts/);
+    assert.doesNotMatch(result.stderr, /plugins\/example\/client\/index\.tsx/);
+    assert.doesNotMatch(result.stderr, /plugins\/example\/server\/index\.ts/);
+    assert.doesNotMatch(result.stderr, /plugins\/example\/plugin\.json/);
   } finally {
     rmSync(fixtureRoot, { recursive: true, force: true });
   }
