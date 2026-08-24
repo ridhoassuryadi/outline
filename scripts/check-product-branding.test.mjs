@@ -118,6 +118,17 @@ test("reports capitalized Outline after an English article", () => {
   ]);
 });
 
+test("reports capitalized Outline after a generic context word", () => {
+  const files = ["app/title.ts"];
+  const contents = new Map([
+    ["app/title.ts", 'const title = "Default Outline";'],
+  ]);
+
+  assert.deepEqual(findProductBrandingViolations(files, contents), [
+    "app/title.ts:1: Outline",
+  ]);
+});
+
 test("reports capitalized Outline used as an object id", () => {
   const files = ["app/item.ts"];
   const contents = new Map([
@@ -205,6 +216,7 @@ test("default CLI scope includes apps/web/src and excludes plugins", () => {
       "public",
       "plugins",
       "apps/web/src",
+      "apps/web/public",
     ]) {
       mkdirSync(resolve(fixtureRoot, directory), { recursive: true });
     }
@@ -220,6 +232,10 @@ test("default CLI scope includes apps/web/src and excludes plugins", () => {
       resolve(fixtureRoot, "apps/web/src/server.ts"),
       'const legacy = "Outline";'
     );
+    writeFileSync(
+      resolve(fixtureRoot, "apps/web/public/brand.txt"),
+      "Outline"
+    );
 
     const result = spawnSync(process.execPath, [script], {
       cwd: fixtureRoot,
@@ -228,6 +244,7 @@ test("default CLI scope includes apps/web/src and excludes plugins", () => {
 
     assert.equal(result.status, 1, result.stderr);
     assert.match(result.stderr, /apps\/web\/src\/server\.ts:1: Outline/);
+    assert.match(result.stderr, /apps\/web\/public\/brand\.txt:1: Outline/);
     assert.doesNotMatch(result.stderr, /plugins\/plugin\.ts/);
   } finally {
     rmSync(fixtureRoot, { recursive: true, force: true });

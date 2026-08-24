@@ -2,7 +2,13 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const defaultPaths = ["app", "shared", "public", "apps/web/src"];
+const defaultPaths = [
+  "app",
+  "shared",
+  "public",
+  "apps/web/src",
+  "apps/web/public",
+];
 const productMarkerPattern =
   /getoutline\.com|outline-logo|outlineicon|(?<![\p{L}\p{N}_-])outline(?![\p{L}\p{N}_-])/giu;
 const legalPathPattern =
@@ -118,7 +124,8 @@ function isAllowedOutlineUse(line, matchIndex) {
     return true;
   }
   if (
-    /\b(?:default|focus|image|light|property|visual)\s+$/i.test(before) ||
+    (isLowercaseOutline &&
+      /\b(?:default|focus|image|light|property|visual)\s+$/i.test(before)) ||
     (/\bin\s+$/i.test(before) && /^\s*,/.test(after)) ||
     /^\s+(?:color|property|style|width)\b/i.test(after)
   ) {
